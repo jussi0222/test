@@ -1,0 +1,8 @@
+{
+  "name": "lab-mods",
+  "owner": { "name": "local copy" },
+  "metadata": { "description": "Copied from anthropics/claude-code-playground @ 569c528 (claude-code/mods), Apache-2.0." },
+  "plugins": [
+    { "name": "replay-theater", "source": "./replay-theater", "description": "Step through the file edits Claude made in the last turn, one diff at a time." }
+  ]
+}

@@ -15,5 +15,31 @@
       "Bash(git show*)",
       "PowerShell(git show*)"
     ]
+  },
+  "enabledPlugins": {
+    "savvy-progress@claude-kit": true,
+    "savvy-flow@claude-kit": true,
+    "filetree@claude-code-filetree": true,
+    "replay-theater@lab-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-kit": {
+      "source": {
+        "source": "github",
+        "repo": "johnnyvizz/claude-kit"
+      }
+    },
+    "claude-code-filetree": {
+      "source": {
+        "source": "github",
+        "repo": "data-goblin/claude-code-filetree"
+      }
+    },
+    "lab-mods": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/mods"
+      }
+    }
   }
 }
