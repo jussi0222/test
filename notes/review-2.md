@@ -17,3 +17,29 @@
 |---|---|---|---|
 | 필수 수정 | 없음 | | |
 | 참고 | `catalog/templatetags/member.py:23-24` | 일반 등급은 설정을 읽지 않고 정가를 돌려줍니다. 그래서 `MEMBER_DISCOUNT_RATES["basic"]`을 0이 아닌 값으로 바꿔도 금액은 바뀌지 않습니다. P1(일반은 정가)에는 맞는 동작입니다. | 고칠 필요는 없습니다. 운영 설정의 `basic` 값은 쓰이지 않는다는 점만 알아 두면 됩니다. |
+
+---
+
+## 두 번째 리뷰 (code-review 절차, 범위 `baseline-2...fixed-2`)
+
+커밋 1개(`2b47474 문제 2 수정`). 코드를 읽어 확인했고 테스트와 `check.py`는 실행하지 않았습니다.
+
+### Standards
+
+**필수 수정:** 없음. 바뀐 앱 파일 3개는 `harness/CONTRACT-2.md`의 「수정 파일」과 일치합니다. 그 밖의 변경은 `notes/FEATURE_MAP.md`와 `notes/review-2.md`뿐입니다.
+
+**참고** (모두 판단 사항)
+
+1. `notes/FEATURE_MAP.md:41` (F-COMMON-002) — CLAUDE.md 「공통 규칙」 "바꾼 파일은 매핑에 고쳐 적고". 골드를 고르면 머리글이 `discount_rate`를 실행하는데(`templates/partials/header_extra.html:11`) 이 행의 코드 칸에 `catalog/templatetags/member.py:discount_rate`가 없습니다. `member.py`가 「공용」이라 선별 실행에는 지장이 없습니다. 고치려면 코드 칸에 추가합니다.
+2. `catalog/shop_views.py:7` (smell: Feature Envy 가능성) — 뷰가 업무 계산 `member_price`를 템플릿 필터 모듈에서 가져옵니다. 계산을 `catalog/pricing.py` 같은 모듈로 옮기고 필터는 감싸기만 할 수 있습니다. 추천안이 파일 수를 줄이려 고른 방식이라 그대로 두어도 됩니다.
+3. `catalog/shop_views.py:58-64`, `:78-85` (smell: Duplicated Code 가능성) — 장바구니와 주문이 「상품 찾기 · 단가 · 줄 금액」 반복을 각각 가집니다. 원래 있던 중복이라 이번에 고치지 않은 것은 타당합니다.
+
+### Spec
+
+**필수 수정:** 없음. P1~P4, 「장바구니 = 상세 = 주문」, 제약 1~4를 코드로 확인했고 요청에 없는 동작은 없습니다.
+
+**참고**
+
+1. `catalog/templatetags/member.py:23-24` — 제약 1 "할인율은 운영 설정 `MEMBER_DISCOUNT_RATES` … 한 곳에서 정한다". `basic`이면 설정을 읽지 않고 정가를 돌려주므로 설정의 `"basic"` 값을 바꿔도 금액에 반영되지 않습니다. P1(일반은 정가)에는 맞아 위반은 아닙니다.
+
+**결론:** Standards 필수 0 · 참고 3 (가장 큰 것: 가격 계산이 `templatetags`에 있는 구조). Spec 필수 0 · 참고 1 (일반 등급 설정값을 읽지 않음, 위반 아님).

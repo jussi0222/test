@@ -19,3 +19,26 @@
 ---
 
 메인 대화 메모(리뷰 결과 아님): 위 표의 `test_3_problem.py:321`은 줄 번호가 틀렸습니다. 해당 테스트의 시각은 `reservations/tests/test_3_problem.py:53-54`에 있습니다.
+
+---
+
+## 두 번째 리뷰 (code-review 절차, 범위 `fixed-2...HEAD`)
+
+커밋 1개(`1f74ee2 문제 3 수정`). `notes/review-3.md`는 읽지 않고 뺐습니다. 코드를 읽어 확인했고 테스트와 `check.py`는 실행하지 않았습니다.
+
+### Standards
+
+**필수 수정:** 없음
+
+**참고:** 없음. 앱 코드 변경은 「수정 파일」(`reservations/views.py`) 안에 있고, 테스트 데이터에 맞춘 분기나 상수가 없으며, `docs/` · `harness/` · 테스트 · seed는 그대로입니다. `notes/FEATURE_MAP.md`는 고칠 항목이 없고 smell baseline에 해당하는 것도 없습니다.
+
+### Spec
+
+**필수 수정:** 없음. RP1(`reservations/views.py:51`의 `weekday()`는 `reservations/models.py:14`의 0=월과 같은 기준), RP6의 그날 합계(`:66`, `reservations/status.py:25`와 같은 날짜 기준), 제약 1~3을 확인했고 요청에 없는 동작은 없습니다.
+
+**참고**
+
+1. `reservations/tests/test_3_problem.py:53-54` — 명세 「픽업 시각이 달라도 같은 날이면 더한다」. C2의 11:00 · 12:00은 UTC로도 같은 날짜라, 합계를 UTC 날짜로 세는 잘못된 구현도 통과합니다. 지금 코드는 맞습니다. 테스트는 베이스라인 뒤라 고치지 않으며, 필요하면 화면에서 08:00 예약 뒤 12:00 예약으로 확인합니다.
+2. `reservations/views.py:63-78` — RP6 「예약 합계 + 이번 수량 ≤ 하루 한도」. 합계 조회와 저장 사이에 트랜잭션이나 잠금이 없어 동시 요청이 한도를 넘을 수 있습니다(추측, 재현하지 않음). 이번 변경 전부터 있던 구조이고 완료 조건 밖입니다. 다루려면 별도 요청으로 `transaction.atomic`과 잠금 방식을 정해야 합니다.
+
+**결론:** Standards 필수 0 · 참고 0. Spec 필수 0 · 참고 2 (가장 큰 것: 동시 예약 시 한도 초과 가능성, 추측).
